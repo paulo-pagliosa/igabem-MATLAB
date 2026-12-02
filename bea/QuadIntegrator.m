@@ -152,7 +152,9 @@ methods (Access = protected)
 
   function evalRegion(this, p, handle, region)
   % Integrates a regular region with adaptive subdivision
-    splitDepth = this.maxDepth - region.depth;
+    % The regions are split up to the (absolute) depth maxDepth.
+    % splitDepth, the remaining number of splits, bounds the stack size
+    splitDepth = max(this.maxDepth - region.depth, 0);
     stack = Stack(QuadRegion, 3 * splitDepth + 1);
     stack.push(region);
     while ~stack.isEmpty
@@ -161,7 +163,7 @@ methods (Access = protected)
       L = regionSize(handle.element, region);
       nu = this.ruleSizeByBeer(R, L(1));
       nv = this.ruleSizeByBeer(R, L(2));
-      if region.depth < splitDepth
+      if region.depth < this.maxDepth
         splitU = nu > this.dflGaussRule;
         splitV = nv > this.dflGaussRule;
         if splitU && splitV

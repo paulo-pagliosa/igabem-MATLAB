@@ -1,4 +1,4 @@
-function saveSolverData(mesh, material, filename)
+function saveSolverData(mesh, material, filename, digits)
 % Saves mesh and material data to be used in the C++/CUDA C++ code
 %
 % Author: Paulo Pagliosa
@@ -9,10 +9,20 @@ function saveSolverData(mesh, material, filename)
 % MESH: mesh to be saved
 % MATERIAL: material to be saved
 % FILENAME: file with the mesh and material data
+% DIGITS: number of significant digits of the real numbers (default: 17,
+% which preserves the double precision values; 8 reproduces the values
+% written by former revisions)
+%
+% The file ends with the normal flip flag of each shell, an optional
+% section that readers of former revisions ignore.
 %
 % See also: Mesh
   assert(isa(mesh, 'Mesh'), 'Mesh expected');
   assert(isa(material, 'Material'), 'Material expected');
+  if nargin < 4
+    digits = 17;
+  end
+  fg = sprintf('%%.%dg', digits); % real number format
   file = fopen(filename, 'w');
   mesh.renumerateAll;
   nn = mesh.nodeCount;
@@ -85,7 +95,7 @@ function saveSolverData(mesh, material, filename)
       end
     end
     fprintf(file, ...
-      '%.8g %.8g %.8g %.8g %d %d %d %d\n', ...
+      [fg ' ' fg ' ' fg ' ' fg ' %d %d %d %d\n'], ...
       node.position, ...
       node.multiplicity, ...
       dofCodes);
@@ -94,9 +104,9 @@ function saveSolverData(mesh, material, filename)
     '\n# and the m tractions (t[r,i], r=[0,m)) of the node\n']);
   for i = 1:nn
     node = mesh.nodes(i);
-    fprintf(file, '%.8g %.8g %.8g', node.u);
+    fprintf(file, [fg ' ' fg ' ' fg], node.u);
     for k = 1:node.multiplicity
-      fprintf(file, ' %.8g %.8g %.8g', node.t(k, :));
+      fprintf(file, [' ' fg ' ' fg ' ' fg], node.t(k, :));
     end
     fprintf(file, '\n');
   end
@@ -122,7 +132,7 @@ function saveSolverData(mesh, material, filename)
       assert(C == 1); % sanity check
     else
       for k = 1:element.nodeCount
-        saveRow(file, '%.8g', C(k, :));
+        saveRow(file, fg, C(k, :));
       end
     end
   end
@@ -140,13 +150,20 @@ function saveSolverData(mesh, material, filename)
     fprintf(file, '%d', ps);
     for k = 1:ps
       fprintf(file, ' %d', lp.elements(k).id - 1);
-      fprintf(file, ' %.8g %.8g', lp.localPositions(k, :));
+      fprintf(file, [' ' fg ' ' fg], lp.localPositions(k, :));
     end
     fprintf(file, '\n');
   end
   fprintf(file, ['\n# A row specifying the Young''s modulus (E) and the\n' ...
     '# Poisson''s ratio (\\mu) of the material\n']);
-  fprintf(file, '%g %g\n', material.E, material.nu);
+  fprintf(file, [fg ' ' fg '\n'], material.E, material.nu);
+  % Optional section (readers of former revisions ignore it)
+  ns = mesh.shellCount;
+  fprintf(file, ['\n# A row specifying the number of shells (ns) and the ' ...
+    'normal flip\n# flag of each shell (1: flipped normals)\n']);
+  fprintf(file, '%d', ns);
+  fprintf(file, ' %d', [mesh.shells(1:ns).flipNormalFlag]);
+  fprintf(file, '\n');
   fclose(file);
 
   function saveRow(file, fmt, data)

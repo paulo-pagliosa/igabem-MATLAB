@@ -35,9 +35,16 @@ function [colors, count, sets] = meshColoring(mesh, check)
   colors = -ones(ne, 1);
   nodeElements = mesh.nodeElements;
   count = zeros(ne, 1);
-  % Compute the colors for the elements of each sub-mesh
-  for k = 1:ns
-    id = firstShellElement(k);
+  % Compute the colors for the elements of each sub-mesh, starting from
+  % its first element. Elements not reached from the first element of
+  % their sub-mesh (e.g., a sub-mesh with disconnected parts) are then
+  % colored starting from each of them
+  seeds = [firstShellElement(firstShellElement > 0); (1:ne)'];
+  for k = 1:numel(seeds)
+    id = seeds(k);
+    if colors(id) ~= -1
+      continue;
+    end
     queue = Queue;
     queue.add(id);
     while ~queue.isEmpty
@@ -67,13 +74,14 @@ function [colors, count, sets] = meshColoring(mesh, check)
   end
   count = count(count > 0);
   nc = numel(count);
+  % Every element must have exactly one color
+  assert(all(colors > 0) && sum(count) == ne, '**Uncolored elements');
   fprintf('**DONE (%d colors)\n', nc);
   if nargin > 1 && check
+    % No two elements sharing a node can have the same color
     for i = 1:numel(nodeElements)
-      u = nodeElements(i);
-      c = colors(u{:});
-      u = unique(c);
-      assert(isempty(setdiff(u, c)), '**Bad colors (element %d)', i);        
+      c = colors(unique(nodeElements{i}));
+      assert(numel(unique(c)) == numel(c), '**Bad colors (node %d)', i);
     end
     disp('Elements by color:');
     disp(count);

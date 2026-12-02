@@ -61,7 +61,7 @@ methods (Static)
   end
 
   function d = derivative4(u)
-    b = 3 * Bernstein.basis3(u);
+    b = 4 * Bernstein.basis3(u);
     d(5) = +b(4);
     d(4) = +b(3) - b(4);
     d(3) = +b(2) - b(3);
