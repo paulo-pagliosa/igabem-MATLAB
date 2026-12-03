@@ -6,6 +6,11 @@ classdef LinearTriangleShapeFunction < ShapeFunction
 
 %% Public methods
 methods
+  function b = isRational(~)
+  % The shape functions are polynomial (unit nodal weights)
+    b = false;
+  end
+
   function N = eval(~, u, v)
   % Evaluates the shape functions at (U,V)
     % (u, v) in [-1,1]x[-1,1]

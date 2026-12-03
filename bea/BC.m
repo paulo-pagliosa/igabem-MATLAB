@@ -156,7 +156,7 @@ methods (Access = {?BC, ?BCGroup})
         D = s.computeGradient(r, u, v);
         D = D ./ norm(D) * sign;
       end
-      P = P(1:3) / P(4);
+      P = s.project(P);
       c = this.evaluator(u, v, P) .* D(dofs);
       b(i, :) = c;
     end

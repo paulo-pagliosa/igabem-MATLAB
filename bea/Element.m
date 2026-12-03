@@ -84,7 +84,7 @@ methods
   function [p, N] = positionAt(this, u, v)
   % Computes the position at (U,V)
     [p, N] = this.shapeFunction.interpolate(this.nodePositions, u, v);
-    p = p(1:3) / p(4);
+    p = this.shapeFunction.project(p);
   end
 
   function [N, J] = normalAt(this, u, v)
