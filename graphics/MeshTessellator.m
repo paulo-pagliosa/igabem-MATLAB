@@ -2,7 +2,7 @@ classdef MeshTessellator < handle
 % MeshTessellator: mesh tessellator class
 %
 % Author: Paulo Pagliosa
-% Last revision: 23/10/2024
+% Last revision: 16/12/2026
 %
 % Description
 % ===========
@@ -37,6 +37,11 @@ methods
   function n = patchCount(this)
   % Returns the number of tessellated patches
     n = numel(this.patches);
+  end
+
+  function element = patchElement(this, i)
+  % Returns the element tessellated into the i-th patch
+    element = this.mesh.elements(i);
   end
 
   function b = setResolution(this, value)

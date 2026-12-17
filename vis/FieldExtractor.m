@@ -2,7 +2,7 @@ classdef (Abstract) FieldExtractor < handle
 % FieldExtractor: generic field extractor class
 %
 % Author: Paulo Pagliosa
-% Last revision: 01/10/2024
+% Last revision: 16/12/2026
 %
 % Description
 % ===========
@@ -13,6 +13,10 @@ classdef (Abstract) FieldExtractor < handle
 % determined by an object of a class derived from the abstract class
 % Field. The method for associating field values with points on an
 % element must be implemented in classes derived from FieldExtractor.
+%
+% The tessellator can be any tessellator whose patches come from
+% bivariate elements, given by its method patchElement (e.g., a
+% MeshTessellator or a VolMeshTessellator).
 %
 % See also: Field, MeshTessellator
 
@@ -33,13 +37,12 @@ methods
   function execute(this)
   % Computes the field values for every point from the mesh tessellation
     assert(~isempty(this.field), 'Field not set');
-    mesh = this.tessellator.mesh;
-    ne = mesh.elementCount;
+    ne = this.tessellator.patchCount;
     resolution = this.tessellator.resolution;
     nv = (resolution + 1) ^ 2;
     dp = 2 / double(resolution);
     for i = 1:ne
-      this.field.setElement(mesh.elements(i));
+      this.field.setElement(this.tessellator.patchElement(i));
       values = zeros(nv, this.field.dim);
       j = 1;
       for v = -1:dp:1
@@ -56,7 +59,8 @@ end
 %% Protected methods
 methods (Access = protected)
   function this = FieldExtractor(tessellator)
-    assert(isa(tessellator, 'MeshTessellator'), 'Mesh tessellator expected');
+    assert(isobject(tessellator) && ismethod(tessellator, 'patchElement'), ...
+      'Tessellator expected');
     this.tessellator = tessellator;
   end
 end

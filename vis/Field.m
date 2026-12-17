@@ -2,13 +2,17 @@ classdef (Abstract) Field < handle
 % Field: generic field class
 %
 % Author: Paulo Pagliosa
-% Last revision: 18/11/2024
+% Last revision: 16/12/2026
 %
 % Description
 % ===========
 % The abstract class Field encapsulates the behavior of a generic
 % field evaluator. A field evaluator computes the value of a quantity
 % (scalar or vector) at a point on an element.
+%
+% The element can be any bivariate element with the method nodeCount
+% and a shape function with the method interpolate (e.g., an Element
+% of a BEA mesh or an Element2 of a volumetric mesh).
 %
 % See also: Element
 
@@ -26,14 +30,15 @@ end
 properties (Access = protected)
   nodalValuesHandle;
   nodalValues;
-  element Element;
+  element;
 end
 
 %% Public methods
 methods
   function setElement(this, element)
   % Sets the element of this field
-    assert(isa(element, 'Element'), 'Element expected');
+    assert(isobject(element) && ismethod(element, 'nodeCount'), ...
+      'Element expected');
     this.element = element;
     if ~isempty(this.nodalValuesHandle)
       this.nodalValues = this.nodalValuesHandle(this, element);
