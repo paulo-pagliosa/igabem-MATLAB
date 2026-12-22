@@ -2,7 +2,7 @@ classdef EPP < EPBase
 % EPP: linear elastostatic post-processor class
 %
 % Authors: M.A. Peres and P. Pagliosa
-% Last revision: 07/10/2024
+% Last revision: 21/12/2026
 %
 % Description
 % ===========
@@ -313,7 +313,7 @@ methods
     % Compute the local strains
     e = zeros(3, 3);
     e(1, 1) = du(1, 1) * J11;
-    e(1, 2) = du(1, 1) * J12 + du(2, 1) * J22;
+    e(1, 2) = 0.5 * (du(1, 1) * J12 + du(2, 1) * J22 + du(1, 2) * J11);
     e(2, 2) = du(1, 2) * J12 + du(2, 2) * J22;
     % Compute the local stress at P
     m = this.material;
@@ -397,12 +397,7 @@ methods (Access = protected)
   end
 
   function setSRData(this, p, s, e, u)
-    e(1, 2) = e(1, 2) / 2;
-    e(1, 3) = e(1, 3) / 2;
-    e(2, 1) = e(1, 2);
-    e(2, 3) = e(2, 3) / 2;
-    e(3, 1) = e(1, 3);
-    e(3, 2) = e(2, 3);
+  % Sets the regularization data: E is the (symmetric) strain tensor
     this.sr.p = p;
     this.sr.u = u;
     this.sr.e = e;
