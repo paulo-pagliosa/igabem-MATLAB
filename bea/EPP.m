@@ -2,7 +2,7 @@ classdef EPP < EPBase
 % EPP: linear elastostatic post-processor class
 %
 % Authors: M.A. Peres and P. Pagliosa
-% Last revision: 21/12/2026
+% Last revision: 23/12/2026
 %
 % Description
 % ===========
@@ -294,12 +294,15 @@ methods
     inv_nv1 = 1 / norm(v1);
     inv_nv2 = 1 / norm(v2);
     cost = v1 * v2' * inv_nv1 * inv_nv2;
-    inv_sint = 1 / sqrt(1 - cost ^ 2);
+    % The sine is signed: N may be opposite to v1 x v2
+    % (e.g., flipped normals of inner shells), and then
+    % v2 * e2 < 0, where e2 = N x e1
+    N = N / norm(N);
+    inv_sint = 1 / (cross(v1, v2) * N' * inv_nv1 * inv_nv2);
     J11 = inv_nv1;
     J12 = -cost * inv_sint * inv_nv1;
     J22 = inv_sint * inv_nv2;
     % Make a orthonormal local system at P
-    N = N / norm(N);
     v1 = v1 * inv_nv1;
     v2 = cross(N, v1);
     % Local to global rotation matrix
