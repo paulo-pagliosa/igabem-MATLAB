@@ -72,9 +72,9 @@ function mesh = readMesh(varargin)
         error('Unknown mesh file format (''%s'')', ext);
     end
     [f, errmsg] = fopen(filename, 'r');
-      if f == -1
+    if f == -1
       error(errmsg);
-      end
+    end
     mesh = elementReader.mesh;
     fprintf('\nReading nodes...');
     n = fscanf(f, '%d', 1);
